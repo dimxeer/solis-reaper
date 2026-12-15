@@ -12,6 +12,7 @@ A free, open-source downloader for videos, music and images from 1,800+ sites, b
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff3b7a)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/dimxeer/solis-reaper?style=social)](https://github.com/dimxeer/solis-reaper/stargazers)
 
+<img src="docs/screenshot.png" width="860" alt="Solis Reaper main window" />
 
 </div>
 
