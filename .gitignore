@@ -1,0 +1,14 @@
+node_modules/
+/build/
+/.svelte-kit/
+/package/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+# engines are downloaded at runtime, never committed
+*.exe
+*.dll

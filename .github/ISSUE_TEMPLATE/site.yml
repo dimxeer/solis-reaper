@@ -1,0 +1,20 @@
+name: 🌐 Site broken / site request
+description: A link from a site won't download
+labels: [site]
+body:
+  - type: markdown
+    attributes: { value: "First try **Settings → Engines → Update now**. Many site fixes arrive that way." }
+  - type: input
+    id: url
+    attributes: { label: Example link, description: A public link that fails. Don't share private content. }
+    validations: { required: true }
+  - type: textarea
+    id: error
+    attributes: { label: Error message, render: text }
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I updated the engines and it still fails
+          required: true
