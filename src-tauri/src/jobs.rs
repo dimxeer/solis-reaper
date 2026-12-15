@@ -490,7 +490,7 @@ impl YtOpts {
                     "--write-subs",
                     "--write-auto-subs",
                     "--sub-langs",
-                    "en.*,si.*,ta.*,-live_chat",
+                    "en,en-orig,en-US,en-GB,si,ta",
                     "--convert-subs",
                     "srt",
                 ]
