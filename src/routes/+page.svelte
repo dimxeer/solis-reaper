@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount } from "svelte";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { api } from "$lib/api";
@@ -12,7 +13,7 @@
   import Mini from "$lib/views/Mini.svelte";
   import ToolSheet from "$lib/ToolSheet.svelte";
 
-  const mini = typeof location !== "undefined" && location.hash === "#mini";
+  const mini = typeof window !== "undefined" && getCurrentWindow().label === "mini";
   let ready = $state(false);
   let dragging = $state(false);
 

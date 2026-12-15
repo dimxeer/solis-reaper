@@ -391,7 +391,7 @@ fn show_mini(app: &AppHandle, on: bool) {
         Some(w) => w,
         None => {
             let Ok(w) =
-                WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("index.html#mini".into()))
+                WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("/".into()))
                     .title("Solis Reaper mini")
                     .inner_size(380.0, 156.0)
                     .resizable(false)
