@@ -186,7 +186,10 @@ async fn probe_ytdlp(url: &str, s: &Settings) -> Result<ProbeInfo, String> {
 
     let mut info = ProbeInfo {
         url: url.into(),
-        title: st(&v, &["title", "fulltitle", "id"]),
+        title: better_title(
+            st(&v, &["title", "fulltitle", "id"]),
+            &st(&v, &["description"]),
+        ),
         uploader: st(
             &v,
             &[
@@ -431,3 +434,22 @@ pub async fn probe(url: &str, s: &Settings) -> Result<ProbeInfo, String> {
     }
 }
 
+/// Instagram/Threads give "Video by user" as the title; the caption is the real name.
+pub fn better_title(title: String, caption: &str) -> String {
+    let generic = ["Video by ", "Photo by ", "Post by ", "Reel by "]
+        .iter()
+        .any(|p| title.starts_with(p));
+    let line = caption
+        .lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .unwrap_or("");
+    if !generic || line.is_empty() {
+        return title;
+    }
+    let mut t: String = line.chars().take(80).collect();
+    if line.chars().count() > 80 {
+        t = t.trim_end().to_string() + "…";
+    }
+    t
+}

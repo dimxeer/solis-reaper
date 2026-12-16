@@ -572,6 +572,13 @@ async fn run_ytdlp(
     if !is_youtube(&o.url) {
         c.args(["--impersonate", "chrome"]);
     }
+    if o.url.contains("instagram.com") || o.url.contains("threads.") {
+        // "Video by user" → first line of the caption (max 80 chars)
+        c.args([
+            "--parse-metadata",
+            r"description:(?s)^\s*(?P<title>[^\r\n]{1,80})",
+        ]);
+    }
     c.args(cookie_args(s));
     if o.playlist {
         c.args(["--yes-playlist", "--ignore-errors"]);

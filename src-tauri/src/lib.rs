@@ -390,18 +390,17 @@ fn show_mini(app: &AppHandle, on: bool) {
     let mini = match app.get_webview_window("mini") {
         Some(w) => w,
         None => {
-            let Ok(w) =
-                WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("/".into()))
-                    .title("Solis Reaper mini")
-                    .inner_size(380.0, 156.0)
-                    .resizable(false)
-                    .decorations(false)
-                    .always_on_top(true)
-                    .skip_taskbar(true)
-                    .transparent(true)
-                    .shadow(false)
-                    .visible(false)
-                    .build()
+            let Ok(w) = WebviewWindowBuilder::new(app, "mini", WebviewUrl::App("/".into()))
+                .title("Solis Reaper mini")
+                .inner_size(380.0, 156.0)
+                .resizable(false)
+                .decorations(false)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .transparent(true)
+                .shadow(false)
+                .visible(false)
+                .build()
             else {
                 return;
             };

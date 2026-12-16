@@ -252,7 +252,18 @@ pub async fn resolve(url: &str) -> String {
         return url.to_string();
     }
     let out = crate::tools::cmd("curl")
-        .args(["-sL", "--max-time", "15", "-o", "NUL", "-w", "%{url_effective}", "-A", "Mozilla/5.0", url])
+        .args([
+            "-sL",
+            "--max-time",
+            "15",
+            "-o",
+            "NUL",
+            "-w",
+            "%{url_effective}",
+            "-A",
+            "Mozilla/5.0",
+            url,
+        ])
         .output()
         .await;
     let Ok(o) = out else { return url.to_string() };
