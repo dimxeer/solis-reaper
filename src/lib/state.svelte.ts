@@ -1,6 +1,6 @@
 import { api, on, type SetupEvent, type EngineInfo, type HistoryItem, type Job, type Settings } from "./api";
 
-export type View = "download" | "queue" | "library" | "settings";
+export type View = "download" | "tools" | "queue" | "library" | "settings";
 export type ToolId = "clip" | "thumbnail" | "subtitles" | "audio" | "to_mp3" | "to_mp4" | "compress";
 
 export interface Account {

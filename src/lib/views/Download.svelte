@@ -5,7 +5,6 @@
   import { signInThen, app, active, guard, toast } from "../state.svelte";
   import Icon from "../Icon.svelte";
   import JobCard from "../JobCard.svelte";
-  import { TOOLS } from "../tools";
   import Select from "../Select.svelte";
 
   let input = $state("");
@@ -305,21 +304,6 @@
     </div>
   {/if}
 
-  {#if !info && !isBatch && !probing}
-    <section class="tools">
-      <div class="sec-head"><h3>Tools</h3><span>Things you do every day, one click away</span></div>
-      <div class="grid">
-        {#each TOOLS as t}
-          <button class="tool" style="--tint:{t.tint}" onclick={() => (app.tool = { id: t.id, url: urls[0] })}>
-            <span class="ico"><Icon name={t.icon} size={20} /></span>
-            <span class="tt">{t.title}</span>
-            <span class="ts">{t.sub}</span>
-            <span class="go"><Icon name="arrow" size={15} /></span>
-          </button>
-        {/each}
-      </div>
-    </section>
-  {/if}
 
   {#if recent.length}
     <div class="recent">
@@ -370,80 +354,11 @@
     margin: 12px 0 0;
     color: var(--muted);
   }
-  .sec-head {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s3);
-    margin-bottom: var(--s3);
-  }
   h3 {
     margin: 0;
     font-size: var(--fs-xl);
     font-weight: 550;
     letter-spacing: -0.02em;
-  }
-  .sec-head span {
-    color: var(--faint);
-    font-size: var(--fs-sm);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-    gap: var(--s3);
-  }
-  .tool {
-    position: relative;
-    display: grid;
-    align-content: start;
-    gap: 4px;
-    min-height: 132px;
-    padding: var(--s4);
-    border-radius: var(--r-lg);
-    background: var(--panel);
-    box-shadow: var(--hair), var(--card-edge);
-    text-align: left;
-    transition: transform var(--t-med) var(--ease), box-shadow var(--t-med), background var(--t-med);
-  }
-  .tool:hover {
-    transform: translateY(-3px);
-    background: radial-gradient(120% 70% at 50% 115%, color-mix(in srgb, var(--tint) 22%, transparent), transparent 70%), var(--raised);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 35%, transparent), 0 20px 40px -20px color-mix(in srgb, var(--tint) 45%, transparent);
-  }
-  .tool .ico {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 10px;
-    border-radius: 14px;
-    color: var(--tint);
-    background: color-mix(in srgb, var(--tint) 13%, transparent);
-  }
-  .tt {
-    font-weight: 600;
-  }
-  .ts {
-    color: var(--muted);
-    font-size: var(--fs-xs);
-  }
-  .tool .go {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 30px;
-    height: 30px;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    background: #ececf0;
-    color: #0b0b0d;
-    opacity: 0;
-    transform: scale(0.8);
-    transition: opacity var(--t-fast), transform var(--t-med) var(--spring);
-  }
-  .tool:hover .go {
-    opacity: 1;
-    transform: none;
   }
   .omnibox {
     display: flex;

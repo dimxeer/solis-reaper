@@ -9,7 +9,7 @@
     list: L.List, link: L.Link2, bolt: L.Zap, loader: L.LoaderCircle, cookie: L.Cookie, spark: L.Sparkles,
     pause: L.Pause, home: L.House, scissors: L.Scissors, captions: L.Captions, compress: L.Shrink,
     convert: L.FileAudio, music: L.Music2, user: L.User, arrow: L.ArrowUpRight, plus: L.Plus, file: L.FileVideo,
-    chevron: L.ChevronDown,
+    chevron: L.ChevronDown, tools: L.WandSparkles, drop: L.Upload,
   };
 </script>
 

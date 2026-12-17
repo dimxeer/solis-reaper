@@ -10,6 +10,7 @@
   import Home from "$lib/views/Download.svelte";
   import Queue from "$lib/views/Queue.svelte";
   import Library from "$lib/views/Library.svelte";
+  import Tools from "$lib/views/Tools.svelte";
   import Settings from "$lib/views/Settings.svelte";
   import Mini from "$lib/views/Mini.svelte";
   import ToolSheet from "$lib/ToolSheet.svelte";
@@ -28,6 +29,7 @@
 
   const nav: { id: View; label: string; icon: string }[] = [
     { id: "download", label: "Home", icon: "home" },
+    { id: "tools", label: "Tools", icon: "tools" },
     { id: "queue", label: "Downloads", icon: "queue" },
     { id: "library", label: "Library", icon: "library" },
   ];
@@ -41,9 +43,9 @@
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Escape" && app.tool) app.tool = null;
       if (!e.ctrlKey || mini) return;
-      const order: View[] = ["download", "queue", "library", "settings"];
+      const order: View[] = ["download", "tools", "queue", "library", "settings"];
       const n = Number(e.key);
-      if (n >= 1 && n <= 4) {
+      if (n >= 1 && n <= 5) {
         e.preventDefault();
         app.view = order[n - 1];
       }
@@ -60,7 +62,7 @@
             dragging = false;
             const file = p.paths[0];
             if (file) {
-              app.view = "download";
+              app.view = "tools";
               app.tool = { id: "to_mp3", file };
             }
           }
@@ -95,7 +97,7 @@
           </button>
         {/each}
       </nav>
-      <button class="nav" class:on={app.view === "settings"} onclick={() => (app.view = "settings")} title="Settings  ·  Ctrl+4" aria-label="Settings">
+      <button class="nav" class:on={app.view === "settings"} onclick={() => (app.view = "settings")} title="Settings  ·  Ctrl+5" aria-label="Settings">
         <Icon name="settings" size={20} />
       </button>
     </aside>
@@ -124,6 +126,7 @@
       {/if}
       {#if ready}
         {#if app.view === "download"}<Home />
+        {:else if app.view === "tools"}<Tools />
         {:else if app.view === "queue"}<Queue />
         {:else if app.view === "library"}<Library />
         {:else}<Settings />{/if}
