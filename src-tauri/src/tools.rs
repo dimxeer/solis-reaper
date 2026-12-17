@@ -127,12 +127,17 @@ pub async fn kill_tree(pid: u32) {
 
 /// Open Explorer at a file (selected) or folder.
 pub fn reveal(path: &str) {
+    use std::os::windows::process::CommandExt;
     let p = Path::new(path);
     let mut c = std::process::Command::new("explorer.exe");
     if p.is_file() {
-        c.arg(format!("/select,{}", p.display()));
+        // explorer wants  /select,"C:\a b\file"  — Command::arg would quote the whole
+        // thing ("/select,C:\a b\file"), which explorer ignores and opens Documents.
+        c.raw_arg(format!("/select,\"{}\"", p.display()));
     } else {
-        c.arg(p);
+        // file gone or renamed: open the nearest folder that still exists
+        let dir = p.ancestors().find(|a| a.is_dir()).unwrap_or(p);
+        c.raw_arg(format!("\"{}\"", dir.display()));
     }
     let _ = c.spawn();
 }

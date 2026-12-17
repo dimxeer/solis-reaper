@@ -34,7 +34,7 @@
       <h4 title={job.title}>{job.title}</h4>
       <span class="chip {tone === 'ok' ? 'ok' : tone === 'err' ? 'err' : running ? 'pink' : ''}">{statusText}</span>
     </div>
-    <div class="bar {tone} {running ? 'busy' : ''}">
+    <div class="bar {tone} {running ? (job.progress < 1 ? 'wait' : 'busy') : ''}">
       <i style="width:{job.status === 'done' ? 100 : Math.max(job.progress, running ? 2 : 0)}%"></i>
     </div>
     <div class="meta">

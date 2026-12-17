@@ -6,6 +6,7 @@
   import Icon from "../Icon.svelte";
   import JobCard from "../JobCard.svelte";
   import { TOOLS } from "../tools";
+  import Select from "../Select.svelte";
 
   let input = $state("");
   let probing = $state(false);
@@ -266,9 +267,7 @@
           {#if kind === "video" && !isGallery}
             <div class="opt">
               <span class="label">Quality</span>
-              <select class="field" bind:value={quality}>
-                {#each qualities as q}<option value={q.v}>{q.l}</option>{/each}
-              </select>
+              <Select bind:value={quality} options={qualities} />
             </div>
           {/if}
           {#if kind === "audio"}
@@ -616,9 +615,6 @@
   .opt {
     display: grid;
     gap: 6px;
-  }
-  .opt select {
-    width: 170px;
   }
   .toggle {
     display: flex;

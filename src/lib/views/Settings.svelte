@@ -2,6 +2,7 @@
   import { api } from "../api";
   import { app, guard, saveSettings, toast } from "../state.svelte";
   import Icon from "../Icon.svelte";
+  import Select from "../Select.svelte";
 
   const s = $derived(app.settings!);
   let updating = $state(false);
@@ -64,10 +65,19 @@
       <h2>Quality</h2>
       <div class="row">
         <div class="txt"><b>Video quality</b><span>Used for quick downloads. You can still pick per video.</span></div>
-        <select class="field w" value={s.video_quality} onchange={(e) => set("video_quality", e.currentTarget.value)}>
-          <option value="best">Best available</option><option value="2160">4K · 2160p</option><option value="1440">2K · 1440p</option>
-          <option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option>
-        </select>
+        <Select
+          value={s.video_quality}
+          width="190px"
+          onchange={(v) => set("video_quality", v)}
+          options={[
+            { v: "best", l: "Best available" },
+            { v: "2160", l: "4K", hint: "2160p" },
+            { v: "1440", l: "2K", hint: "1440p" },
+            { v: "1080", l: "1080p", hint: "Full HD" },
+            { v: "720", l: "720p", hint: "HD" },
+            { v: "480", l: "480p" },
+          ]}
+        />
       </div>
       <div class="row">
         <div class="txt"><b>Video type</b></div>
@@ -186,10 +196,6 @@
   .ctl {
     display: flex;
     gap: var(--s2);
-    flex: none;
-  }
-  .w {
-    width: 190px;
     flex: none;
   }
   .foot {

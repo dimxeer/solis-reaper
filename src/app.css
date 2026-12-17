@@ -454,7 +454,8 @@ select.field option {
 .bar {
   position: relative;
   height: 6px;
-  border-radius: var(--r-pill);
+  border-radius: 999px;
+  corner-shape: round;
   background: var(--raised-2);
   overflow: hidden;
 }
@@ -462,6 +463,7 @@ select.field option {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: inherit;
+  corner-shape: round;
   background: linear-gradient(90deg, var(--rose-lo), var(--rose), var(--rose-hi));
   transition: width 300ms var(--ease);
 }
@@ -477,6 +479,30 @@ select.field option {
   inset: 0;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   animation: sheen 1.4s linear infinite;
+}
+/* waiting for the first byte: a soft segment glides across the whole track */
+.bar.wait > i {
+  display: none;
+}
+.bar.wait::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  border-radius: inherit;
+  corner-shape: round;
+  background: linear-gradient(90deg, transparent, var(--rose), transparent);
+  animation: glide 1.3s var(--ease) infinite;
+}
+@keyframes glide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
 }
 @keyframes sheen {
   from {
@@ -521,7 +547,15 @@ select.field option {
   }
 }
 .spin {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  line-height: 0;
+  transform-origin: 50% 50%;
   animation: spin 0.9s linear infinite;
+}
+.spin > svg {
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
