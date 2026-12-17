@@ -127,6 +127,10 @@ export const api = {
   connect: (id: string) => invoke<void>("connect_account", { id }),
   disconnect: (id: string) => invoke<{ id: string; name: string; connected: boolean }[]>("disconnect_account", { id }),
   pickMedia: () => invoke<string | null>("pick_media"),
+  checkUpdate: (notify: boolean) =>
+    invoke<{ version: string; current: string; notes: string; page: string; installer: string } | null>("check_update", { notify }),
+  installUpdate: (url: string) => invoke<void>("install_update", { url }),
+  version: () => invoke<string>("app_version"),
   setMini: (on: boolean) => invoke<void>("set_mini", { on }),
   win: (action: "minimize" | "maximize" | "close" | "quit") => invoke<void>("win_action", { action }),
 };

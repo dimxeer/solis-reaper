@@ -5,6 +5,7 @@ mod setup;
 mod spotify;
 mod store;
 mod tools;
+mod update;
 
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -334,6 +335,31 @@ async fn pick_media(app: AppHandle) -> Option<String> {
 }
 
 #[tauri::command]
+async fn check_update(app: AppHandle, notify: bool) -> Option<update::Update> {
+    let u = update::check(&app).await?;
+    if notify {
+        use tauri_plugin_notification::NotificationExt;
+        let _ = app
+            .notification()
+            .builder()
+            .title(format!("Solis Reaper {} is out", u.version))
+            .body("Open the app to update in one click.")
+            .show();
+    }
+    Some(u)
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle, url: String) -> Result<(), String> {
+    update::install(app, url).await
+}
+
+#[tauri::command]
+fn app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
 async fn set_mini(app: AppHandle, on: bool) {
     show_mini(&app, on);
 }
@@ -504,6 +530,9 @@ pub fn run() {
             pick_file,
             read_clipboard,
             pick_media,
+            check_update,
+            install_update,
+            app_version,
             set_mini,
             win_action
         ])

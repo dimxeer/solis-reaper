@@ -137,7 +137,7 @@
       </div>
     </div>
 
-    <p class="foot">Solis Reaper 1.0 · made by <b>dimxeer</b> · open source (MIT)</p>
+    <p class="foot">Solis Reaper v{app.version} · made by <b>dimxeer</b> · open source (MIT)</p>
   </section>
 {/if}
 

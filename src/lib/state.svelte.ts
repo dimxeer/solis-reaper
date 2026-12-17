@@ -15,7 +15,17 @@ interface Toast {
   tone: "ok" | "err" | "info";
 }
 
+export interface UpdateInfo {
+  version: string;
+  current: string;
+  notes: string;
+  page: string;
+  installer: string;
+}
+
 export const app = $state({
+  version: "",
+  update: null as UpdateInfo | null,
   view: "download" as View,
   jobs: [] as Job[],
   history: [] as HistoryItem[],
@@ -52,6 +62,19 @@ export async function init() {
   app.settings = settings;
   app.jobs = jobs;
   app.history = history;
+  api.version().then((v) => (app.version = v));
+  // look for a new release now and every 6 hours; tell the OS once per version
+  const look = async () => {
+    const seen = localStorage.getItem("update-notified");
+    const u = await api.checkUpdate(false).catch(() => null);
+    if (u && seen !== u.version) {
+      await api.checkUpdate(true).catch(() => null);
+      localStorage.setItem("update-notified", u.version);
+    }
+    app.update = u;
+  };
+  setTimeout(look, 4000);
+  setInterval(look, 6 * 60 * 60 * 1000);
   await on<Job>("job", upsertJob);
   await on<Job[]>("jobs", (list) => (app.jobs = list));
   await on<HistoryItem[]>("history", (h) => (app.history = h));

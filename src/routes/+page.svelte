@@ -3,7 +3,8 @@
   import { onMount } from "svelte";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { api } from "$lib/api";
-  import { app, init, active, type View } from "$lib/state.svelte";
+  import { openUrl } from "@tauri-apps/plugin-opener";
+  import { app, init, active, guard, type View } from "$lib/state.svelte";
   import Icon from "$lib/Icon.svelte";
   import Logo from "$lib/Logo.svelte";
   import Home from "$lib/views/Download.svelte";
@@ -16,6 +17,14 @@
   const mini = typeof window !== "undefined" && getCurrentWindow().label === "mini";
   let ready = $state(false);
   let dragging = $state(false);
+  let updateHidden = $state(false);
+  let updating = $state(false);
+  async function installUpdate() {
+    if (!app.update) return;
+    updating = true;
+    const r = await guard(api.installUpdate(app.update.installer));
+    if (r === undefined) updating = false;
+  }
 
   const nav: { id: View; label: string; icon: string }[] = [
     { id: "download", label: "Home", icon: "home" },
@@ -69,7 +78,7 @@
   <div class="shell">
 
     <header class="titlebar" data-tauri-drag-region>
-      <div class="brand" data-tauri-drag-region><Logo size={17} /><span data-tauri-drag-region>Solis Reaper</span></div>
+      <div class="brand" data-tauri-drag-region><Logo size={17} /><span data-tauri-drag-region>Solis Reaper</span>{#if app.version}<span class="ver" data-tauri-drag-region>v{app.version}</span>{/if}</div>
       <div class="drag" data-tauri-drag-region></div>
       <button class="wc" title="Mini window" onclick={() => api.setMini(true)}><Icon name="mini" size={15} /></button>
       <button class="wc" title="Minimize" onclick={() => api.win("minimize")}><Icon name="minus" size={16} /></button>
@@ -92,6 +101,21 @@
     </aside>
 
     <main>
+      {#if app.update && !updateHidden}
+        <div class="update">
+          <span class="dot"></span>
+          <span><b>Version {app.update.version} is ready</b> · you have {app.update.current}</span>
+          <span class="grow"></span>
+          <button class="btn sm ghost" onclick={() => (updateHidden = true)}>Later</button>
+          {#if app.update.installer}
+            <button class="btn sm primary lit-liquid" disabled={updating} onclick={installUpdate}>
+              {#if updating}<span class="spin"><Icon name="loader" size={14} /></span>Updating…{:else}<Icon name="download" size={14} />Update now{/if}
+            </button>
+          {:else}
+            <button class="btn sm" onclick={() => openUrl(app.update!.page)}>See what's new</button>
+          {/if}
+        </div>
+      {/if}
       {#if app.setup.busy}
         <div class="banner">
           <span class="spin"><Icon name="loader" size={16} /></span>
@@ -157,6 +181,15 @@
     font-weight: 650;
     letter-spacing: -0.01em;
     color: var(--text-2);
+  }
+  .ver {
+    padding: 2px 7px;
+    border-radius: var(--r-xs);
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    font-family: var(--mono);
   }
   .drag {
     flex: 1;
@@ -261,6 +294,32 @@
     background: var(--rose-soft);
     color: var(--rose-hi);
     font-size: var(--fs-sm);
+  }
+  .update {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    margin: var(--s4) var(--s8) 0;
+    padding: 10px 10px 10px 16px;
+    border-radius: var(--r-md);
+    background: radial-gradient(120% 90% at 0% 50%, rgb(var(--lit) / 0.14), transparent 60%), var(--panel);
+    box-shadow: var(--hair), var(--card-edge);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .update b {
+    color: var(--text);
+  }
+  .update .grow {
+    flex: 1;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    corner-shape: round;
+    background: var(--rose);
+    box-shadow: 0 0 10px 2px rgb(var(--lit) / 0.6);
   }
   .pill {
     position: absolute;
