@@ -32,9 +32,11 @@ Most downloaders are full of ads, ask you to install things, or open a black ter
 
 ## Install
 
-1. Download **`Solis.Reaper_x64-setup.exe`** from the [latest release](https://github.com/dimxeer/solis-reaper/releases/latest).
+1. Download the file ending in **`x64-setup.exe`** from the [latest release](https://github.com/dimxeer/solis-reaper/releases/latest).
 2. Run it. No admin rights needed.
 3. On first launch the app downloads its engines (yt-dlp, FFmpeg, gallery-dl, Deno) from their official GitHub releases. That's it.
+
+> **Seeing "Windows protected your PC"?** Click **More info**, then **Run anyway**. Windows shows this because the installer isn't code-signed yet. Only download it from this repo's releases page; the full source and the [build workflow](.github/workflows/release.yml) are public.
 
 > Windows 10 or 11 (64-bit). macOS and Linux builds are on the roadmap: help wanted!
 
@@ -45,7 +47,7 @@ Most downloaders are full of ads, ask you to install things, or open a black ter
 | `Ctrl` `V` anywhere | Paste a link and analyze it |
 | `Enter` | Analyze |
 | `Ctrl` `Enter` | Download right away |
-| `Ctrl` `1`–`4` | Switch page |
+| `Ctrl` `1`–`5` | Switch page |
 | `Esc` | Clear |
 
 ## Build from source
