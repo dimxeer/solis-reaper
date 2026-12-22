@@ -29,7 +29,13 @@ A free, open-source downloader for videos, music and images from 1,800+ sites, b
   </tr>
 </table>
 
-<sub>Shown with demo data: [Blender open movies](https://studio.blender.org/films/), CC BY.</sub>
+<sub>Screenshots use demo data: [Blender open movies](https://studio.blender.org/films/), CC BY.</sub>
+
+### See it work
+
+<a href="docs/demo.mp4"><img src="docs/demo.webp" width="860" alt="Screen recording: copy a link, pick a quality, download" /></a>
+
+<sub>Sped up 1.5×. Click for the sharper video.</sub>
 
 ## Why Solis Reaper
 
