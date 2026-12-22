@@ -12,9 +12,24 @@ A free, open-source downloader for videos, music and images from 1,800+ sites, b
 [![License: MIT](https://img.shields.io/badge/license-MIT-ff3b7a)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/dimxeer/solis-reaper?style=social)](https://github.com/dimxeer/solis-reaper/stargazers)
 
-<img src="docs/screenshot.png" width="860" alt="Solis Reaper main window" />
+<img src="docs/home.webp" width="860" alt="Solis Reaper home page with a video ready to download" />
 
 </div>
+
+<table>
+  <tr>
+    <td><img src="docs/tools.webp" alt="Tools: MP3, clip, thumbnail, subtitles, shrink, convert" /></td>
+    <td><img src="docs/downloads.webp" alt="Downloads running side by side" /></td>
+    <td><img src="docs/library.webp" alt="Library of finished downloads" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Tools</b></td>
+    <td align="center"><b>Downloads</b></td>
+    <td align="center"><b>Library</b></td>
+  </tr>
+</table>
+
+<sub>Shown with demo data: [Blender open movies](https://studio.blender.org/films/), CC BY.</sub>
 
 ## Why Solis Reaper
 
