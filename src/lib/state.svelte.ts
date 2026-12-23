@@ -85,13 +85,17 @@ export async function init() {
     if (e.status === "downloading") {
       app.setup.busy = true;
       app.setup.message = e.message;
+      app.setup.errors = app.setup.errors.filter((x) => !x.startsWith(e.name));
     } else if (e.status === "error") {
       app.setup.errors.push(e.message);
     } else if (e.status === "finished") {
-      app.setup.busy = false;
-      app.setup.message = "";
-      api.engines().then((x) => (app.engines = x));
-      if (!app.setup.errors.length) toast("Engines ready. You can start downloading.", "ok");
+      // refresh the list first, or the "didn't finish" banner flashes on success
+      api.engines().then((x) => {
+        app.engines = x;
+        app.setup.busy = false;
+        app.setup.message = "";
+        if (!app.setup.errors.length) toast("Ready. You can start downloading.", "ok");
+      });
     }
   });
   app.setup.busy = await api.setupBusy();

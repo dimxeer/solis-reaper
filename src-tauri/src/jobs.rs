@@ -308,7 +308,8 @@ async fn execute(app: &AppHandle, job: &Job, s: &Settings) -> Result<Outcome, St
     }
     if tools::find("yt-dlp").is_none() {
         return Err(
-            "Download engine is missing. Open Settings → Engines and press Install.".into(),
+            "The download engine is missing. Press Try again at the top of the window, then retry."
+                .into(),
         );
     }
     let dir = PathBuf::from(&s.save_dir);

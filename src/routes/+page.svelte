@@ -34,6 +34,8 @@
     { id: "library", label: "Library", icon: "library" },
   ];
 
+  // engines that setup could not fetch (offline first run, blocked network…)
+  const missing = $derived(app.engines.filter((e) => !e.found).map((e) => e.name));
   const activeCount = $derived(active().length);
   const running = $derived(app.jobs.filter((j) => j.status === "running"));
   const overall = $derived(running.length ? running.reduce((a, j) => a + j.progress, 0) / running.length : 0);
@@ -122,6 +124,13 @@
         <div class="banner">
           <span class="spin"><Icon name="loader" size={16} /></span>
           <span><b>Getting ready</b> · {app.setup.message} This happens only once.</span>
+        </div>
+      {:else if missing.length}
+        <div class="banner">
+          <Icon name="alert" size={16} />
+          <span><b>Setup didn't finish</b> · Check your internet connection. Still needed: {missing.join(", ")}.</span>
+          <span class="grow"></span>
+          <button class="btn sm" onclick={() => guard(api.installEngines())}>Try again</button>
         </div>
       {/if}
       {#if ready}
@@ -313,7 +322,7 @@
   .update b {
     color: var(--text);
   }
-  .update .grow {
+  .grow {
     flex: 1;
   }
   .dot {

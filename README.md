@@ -55,7 +55,7 @@ Most downloaders are full of ads, ask you to install things, or open a black ter
 
 1. Download the file ending in **`x64-setup.exe`** from the [latest release](https://github.com/dimxeer/solis-reaper/releases/latest).
 2. Run it. No admin rights needed.
-3. On first launch the app downloads its engines (yt-dlp, FFmpeg, gallery-dl, Deno) from their official GitHub releases. That's it.
+3. On first launch the app downloads its engines (yt-dlp, FFmpeg, gallery-dl, Deno) from their official releases (about 300 MB, once). That's it.
 
 > **Seeing "Windows protected your PC"?** Click **More info**, then **Run anyway**. Windows shows this because the installer isn't code-signed yet. Only download it from this repo's releases page; the full source and the [build workflow](.github/workflows/release.yml) are public.
 
@@ -110,7 +110,7 @@ Solis Reaper is a tool. Download only content you own or have permission to save
 
 ## Credits
 
-Built on the shoulders of [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://github.com/mikf/gallery-dl), [FFmpeg](https://ffmpeg.org), [Deno](https://deno.com) and [Tauri](https://tauri.app).
+Built on the shoulders of [yt-dlp](https://github.com/yt-dlp/yt-dlp), [gallery-dl](https://codeberg.org/mikf/gallery-dl), [FFmpeg](https://ffmpeg.org), [Deno](https://deno.com) and [Tauri](https://tauri.app).
 
 <div align="center">
 

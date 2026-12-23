@@ -1,6 +1,6 @@
 {
   "name": "solis-reaper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Solis Reaper — free, open-source media downloader for Windows",
   "type": "module",
   "scripts": {

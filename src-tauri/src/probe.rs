@@ -74,11 +74,27 @@ pub fn site_of(url: &str) -> String {
     } else {
         host
     };
-    let mut c = name.chars();
-    match c.next() {
-        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
-        None => "Web".into(),
+    brand(name)
+}
+
+/// The way a site writes its own name. Short-link hosts map to the real site.
+fn brand(name: &str) -> String {
+    match name.to_lowercase().as_str() {
+        "" => return "Web".into(),
+        "youtube" | "youtu" | "youtubetab" => "YouTube",
+        "tiktok" => "TikTok",
+        "pin" => "Pinterest",
+        "fb" => "Facebook",
+        "instagr" => "Instagram",
+        "redd" => "Reddit",
+        "soundcloud" => "SoundCloud",
+        _ => {
+            let mut c = name.chars();
+            let first: String = c.next().into_iter().flat_map(char::to_uppercase).collect();
+            return first + c.as_str();
+        }
     }
+    .into()
 }
 
 pub fn cookie_args(s: &Settings) -> Vec<String> {
@@ -116,8 +132,14 @@ fn thumb(v: &Value) -> String {
     }
     v.get("thumbnails")
         .and_then(Value::as_array)
-        .and_then(|a| a.last())
-        .map(|x| st(x, &["url"]))
+        .and_then(|a| {
+            // YouTube album covers need a signed link (?sqp=…). yt-dlp also lists a
+            // guessed unsigned one, which only returns a gray placeholder.
+            a.iter()
+                .rev()
+                .map(|x| st(x, &["url"]))
+                .find(|u| !u.contains("ytimg.com/s_p/") || u.contains('?'))
+        })
         .unwrap_or_default()
 }
 
@@ -125,7 +147,12 @@ async fn run_json(mut c: tokio::process::Command, secs: u64) -> Result<(Vec<u8>,
     let out = tokio::time::timeout(Duration::from_secs(secs), c.output())
         .await
         .map_err(|_| "Timed out while reading the link".to_string())?
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| match e.kind() {
+            std::io::ErrorKind::NotFound => {
+                "A download engine is missing. Press Try again at the top of the window.".into()
+            }
+            _ => e.to_string(),
+        })?;
     Ok((out.stdout, String::from_utf8_lossy(&out.stderr).to_string()))
 }
 
@@ -168,6 +195,7 @@ pub fn friendly_error(stderr: &str) -> String {
 }
 
 async fn probe_ytdlp(url: &str, s: &Settings) -> Result<ProbeInfo, String> {
+    crate::setup::wait_for("yt-dlp").await;
     let mut c = tools::cmd("yt-dlp");
     c.args([
         "-J",
@@ -200,14 +228,14 @@ async fn probe_ytdlp(url: &str, s: &Settings) -> Result<ProbeInfo, String> {
                 "playlist_uploader",
             ],
         ),
-        site: st(&v, &["extractor_key", "webpage_url_domain"]),
+        site: brand(&st(&v, &["extractor_key", "webpage_url_domain"])),
         thumbnail: thumb(&v),
         duration: v.get("duration").and_then(Value::as_f64).unwrap_or(0.0),
         engine: "yt-dlp".into(),
         count: 1,
         ..Default::default()
     };
-    if info.site.is_empty() {
+    if info.site == "Web" {
         info.site = site_of(url);
     }
 
@@ -263,6 +291,7 @@ async fn probe_ytdlp(url: &str, s: &Settings) -> Result<ProbeInfo, String> {
 }
 
 async fn probe_gallery(url: &str, s: &Settings) -> Result<ProbeInfo, String> {
+    crate::setup::wait_for("gallery-dl").await;
     let mut c = tools::cmd("gallery-dl");
     c.args(["-j", "--range", "1-40"])
         .args(cookie_args(s))

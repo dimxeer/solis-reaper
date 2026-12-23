@@ -5,42 +5,53 @@ use crate::tools;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
 pub static BUSY: AtomicBool = AtomicBool::new(false);
 
 struct Engine {
     name: &'static str,
-    url: &'static str,
+    /// tried in order until one works
+    urls: &'static [&'static str],
     /// files to take out of a zip (empty = the download is the exe itself)
     from_zip: &'static [&'static str],
     required: bool,
 }
 
+/// Smallest first, so links can be read while the big one (ffmpeg) is still coming.
 const ENGINES: &[Engine] = &[
     Engine {
         name: "yt-dlp",
-        url: "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe",
+        urls: &["https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe"],
         from_zip: &[],
         required: true,
     },
     Engine {
-        name: "ffmpeg",
-        url: "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-win64-gpl.zip",
-        from_zip: &["ffmpeg.exe", "ffprobe.exe"],
-        required: true,
-    },
-    Engine {
         name: "gallery-dl",
-        url: "https://github.com/mikf/gallery-dl/releases/latest/download/gallery-dl.exe",
+        // gallery-dl moved to Codeberg; its GitHub releases no longer carry files.
+        urls: &[
+            "https://codeberg.org/mikf/gallery-dl/releases/download/latest/gallery-dl.exe",
+            "https://github.com/gdl-org/builds/releases/latest/download/gallery-dl_windows.exe",
+        ],
         from_zip: &[],
         required: false,
     },
     Engine {
         name: "deno",
-        url: "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip",
+        urls: &[
+            "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip",
+        ],
         from_zip: &["deno.exe"],
         required: false,
+    },
+    Engine {
+        name: "ffmpeg",
+        urls: &[
+            "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-win64-gpl.zip",
+        ],
+        from_zip: &["ffmpeg.exe", "ffprobe.exe"],
+        required: true,
     },
 ];
 
@@ -85,28 +96,94 @@ fn find_file(dir: &Path, file: &str) -> Option<PathBuf> {
     None
 }
 
-async fn install(e: &Engine, dir: &Path) -> Result<(), String> {
-    let part = dir.join(format!("{}.download", e.name));
-    let out = tools::cmd("curl")
-        .args([
-            "-L",
-            "--fail",
-            "--retry",
-            "3",
-            "--silent",
-            "--show-error",
-            "-o",
-        ])
-        .arg(&part)
-        .arg(e.url)
-        .output()
-        .await
-        .map_err(|x| x.to_string())?;
-    if !out.status.success() {
-        let _ = std::fs::remove_file(&part);
-        return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
+/// Download one file, reporting megabytes as they arrive. A dropped connection resumes.
+async fn fetch(app: &AppHandle, name: &str, url: &str, part: &Path) -> Result<(), String> {
+    let _ = std::fs::remove_file(part);
+    let mut last = String::new();
+    for attempt in 1..=4 {
+        let mut child = tools::cmd("curl")
+            .args([
+                "-L",
+                "--fail",
+                "--silent",
+                "--show-error",
+                "--connect-timeout",
+                "30",
+                // give up on a stalled connection instead of hanging forever
+                "--speed-limit",
+                "1",
+                "--speed-time",
+                "45",
+                "-C",
+                "-",
+                "-o",
+            ])
+            .arg(part)
+            .arg(url)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::piped())
+            .spawn()
+            .map_err(|x| x.to_string())?;
+        let status = loop {
+            tokio::select! {
+                s = child.wait() => break s.map_err(|x| x.to_string())?,
+                _ = tokio::time::sleep(Duration::from_secs(1)) => {
+                    let mb = std::fs::metadata(part).map(|m| m.len() / 1_000_000).unwrap_or(0);
+                    emit(app, name, "downloading", format!("Downloading {name}, {mb} MB so far."));
+                }
+            }
+        };
+        if status.success() {
+            return Ok(());
+        }
+        let mut err = String::new();
+        if let Some(mut e) = child.stderr.take() {
+            use tokio::io::AsyncReadExt;
+            let _ = e.read_to_string(&mut err).await;
+        }
+        last = err.trim().to_string();
+        // 22: the server answered with an error page, asking again won't help.
+        // 5, 6, 7: no connection at all, so one more try is enough.
+        match status.code() {
+            Some(22) => break,
+            Some(5..=7) if attempt == 2 => break,
+            _ => {}
+        }
+        tokio::time::sleep(Duration::from_secs(3)).await;
     }
+    let _ = std::fs::remove_file(part);
+    Err(last)
+}
+
+/// A Wi-Fi login page can answer 200 with HTML; never save that as an engine.
+fn is_exe(p: &Path) -> bool {
+    use std::io::Read;
+    let mut b = [0u8; 2];
+    std::fs::File::open(p)
+        .and_then(|mut f| f.read_exact(&mut b))
+        .is_ok()
+        && &b == b"MZ"
+}
+
+async fn install(app: &AppHandle, e: &Engine, dir: &Path) -> Result<(), String> {
+    let mut last = String::new();
+    for url in e.urls {
+        match install_from(app, e, url, dir).await {
+            Ok(()) => return Ok(()),
+            Err(x) => last = x,
+        }
+    }
+    Err(last)
+}
+
+async fn install_from(app: &AppHandle, e: &Engine, url: &str, dir: &Path) -> Result<(), String> {
+    let part = dir.join(format!("{}.download", e.name));
+    fetch(app, e.name, url, &part).await?;
     if e.from_zip.is_empty() {
+        if !is_exe(&part) {
+            let _ = std::fs::remove_file(&part);
+            return Err("The download was not a program file".into());
+        }
         std::fs::rename(&part, dir.join(format!("{}.exe", e.name))).map_err(|x| x.to_string())?;
         return Ok(());
     }
@@ -152,9 +229,9 @@ pub async fn ensure(app: AppHandle) {
             &app,
             e.name,
             "downloading",
-            format!("Downloading {}…", e.name),
+            format!("Downloading {}.", e.name),
         );
-        match install(e, &dir).await {
+        match install(&app, e, &dir).await {
             Ok(()) => emit(&app, e.name, "done", format!("{} ready", e.name)),
             Err(err) => emit(
                 &app,
@@ -175,6 +252,13 @@ pub async fn ensure(app: AppHandle) {
 /// Wait for a running setup before starting a download.
 pub async fn wait_ready() {
     while BUSY.load(Ordering::SeqCst) {
-        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+}
+
+/// Wait only until one engine has arrived (or setup has ended without it).
+pub async fn wait_for(name: &str) {
+    while BUSY.load(Ordering::SeqCst) && tools::find(name).is_none() {
+        tokio::time::sleep(Duration::from_millis(300)).await;
     }
 }
