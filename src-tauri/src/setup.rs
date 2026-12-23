@@ -96,11 +96,16 @@ fn find_file(dir: &Path, file: &str) -> Option<PathBuf> {
     None
 }
 
-/// Download one file, reporting megabytes as they arrive. A dropped connection resumes.
+/// Download one file, reporting megabytes as they arrive. A dropped connection
+/// resumes for as long as it keeps moving forward; four tries in a row without
+/// new data end it.
 async fn fetch(app: &AppHandle, name: &str, url: &str, part: &Path) -> Result<(), String> {
     let _ = std::fs::remove_file(part);
+    let size = || std::fs::metadata(part).map(|m| m.len()).unwrap_or(0);
     let mut last = String::new();
-    for attempt in 1..=4 {
+    let mut have = 0;
+    let mut stuck = 0;
+    while stuck < 4 {
         let mut child = tools::cmd("curl")
             .args([
                 "-L",
@@ -128,7 +133,7 @@ async fn fetch(app: &AppHandle, name: &str, url: &str, part: &Path) -> Result<()
             tokio::select! {
                 s = child.wait() => break s.map_err(|x| x.to_string())?,
                 _ = tokio::time::sleep(Duration::from_secs(1)) => {
-                    let mb = std::fs::metadata(part).map(|m| m.len() / 1_000_000).unwrap_or(0);
+                    let mb = size() / 1_000_000;
                     emit(app, name, "downloading", format!("Downloading {name}, {mb} MB so far."));
                 }
             }
@@ -142,14 +147,17 @@ async fn fetch(app: &AppHandle, name: &str, url: &str, part: &Path) -> Result<()
             let _ = e.read_to_string(&mut err).await;
         }
         last = err.trim().to_string();
+        let now = size();
+        stuck = if now > have { 0 } else { stuck + 1 };
+        have = now;
         // 22: the server answered with an error page, asking again won't help.
         // 5, 6, 7: no connection at all, so one more try is enough.
         match status.code() {
             Some(22) => break,
-            Some(5..=7) if attempt == 2 => break,
+            Some(5..=7) if stuck >= 2 => break,
             _ => {}
         }
-        tokio::time::sleep(Duration::from_secs(3)).await;
+        tokio::time::sleep(Duration::from_secs(2)).await;
     }
     let _ = std::fs::remove_file(part);
     Err(last)
